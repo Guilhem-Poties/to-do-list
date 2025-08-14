@@ -20,6 +20,8 @@ function App() {
     ]);
   };
 
+  document.getElementById("")
+
   // Supprimer une tâche
   const removeTask = (index) => {
     setTasks(prev => prev.filter((_, i) => i !== index));
@@ -81,55 +83,39 @@ function App() {
         </section>
 
         <section id='tasks'>
-              {tasks.map((task, i) => (
-        <article
-          key={i}
-          className={`task ${task.done ? "done" : "to-do"}`}
-        >
-          <h3>{task.title}</h3>
-          <p>{task.description}</p>
-          <time dateTime={task.date}>
-            {new Date(task.date).toLocaleDateString("en-US", {
-              year: "numeric",
-              month: "long",
-              day: "numeric",
-            })}
-          </time>
-          <input
-            type="checkbox"
-            className="task-toggle"
-            onChange={(event) => f.check_task(event.target.closest('.task'))}
-          />
-        </article>
-      ))}
-          <article className='task done'>
-            <h3>Done</h3>
-            <p>I did it!</p>
-            <time dateTime='2025-08-13'>August 13, 2025</time>
-            <input type='checkbox' className='task-toggle' onClick={(event) => f.check_task(event.target.closest('.task'))}/>
-          </article>
-
-          <article className='task to-do'>
-            <h3>To Do</h3>
-            <p>I haven't done it yet!</p>
-            <time dateTime='2025-08-14'>August 14, 2025</time>
-            <input type='checkbox' className='task-toggle' onClick={(event) => f.check_task(event.target.closest('.task'))}/>
-          </article>
+          {tasks.map((task, i) => (
+            <article
+              key={i}
+              className={`task ${task.done ? "done" : "to-do"}`}
+            >
+              <h3>{task.title}</h3>
+              <p>{task.description}</p>
+              <time dateTime={task.date}>
+                {new Date(task.date).toLocaleDateString("en-US", {
+                  year: "numeric",
+                  month: "long",
+                  day: "numeric",
+                })}
+              </time>
+              <input type="checkbox" className="task-toggle" onChange={(event) => f.check_task(event.target.closest('.task'))}
+              />
+            </article>
+          ))}
         </section>
 
         <section id="task-create">
           <h2>New Task</h2>
           <div id='task-form'>
             <label htmlFor="title-input">Title:</label>
-            <input type='text' placeholder='title' id='title-input' className='task-form'/>
+            <input type='text' placeholder='title' id='title-input'/>
 
             <label htmlFor="description">Description:</label>
-            <input type='text' placeholder='description' id='description' className='task-form'/>
+            <input type='text' placeholder='description' id='description'/>
 
             <label htmlFor="max-date">Due date:</label>
-            <input type='date' id='max-date' className='task-form'/>
+            <input type='date' id='max-date'/>
 
-            <button className='task-form submit-btn' onClick={ () => addTask("psodjnpiue")}>Add</button>
+            <button className='task-form submit-btn' onClick={ () => addTask()}>Add</button>
           </div>
         </section>
       </main>
