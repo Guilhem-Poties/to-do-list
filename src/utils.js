@@ -33,30 +33,3 @@ export const sortTasks = (tasks, type, order = "asc") => {
       .localeCompare(vb.toString(), undefined, { sensitivity: "base", numeric: true }) * dir;
   });
 };
-
-export function showTasks(tasksValue) {
-    const allTasks = document.querySelectorAll('.task');
-
-    allTasks.forEach(task => {
-        const isDone = task.classList.contains('done');
-        const isTodo = task.classList.contains('to-do');
-
-        let shouldShow = false;
-
-        if (tasksValue === 'all') {
-            shouldShow = true;
-        } 
-        else if (tasksValue === 'done' && isDone) {
-            shouldShow = true;
-        } 
-        else if (tasksValue === 'to-do' && isTodo) {
-            shouldShow = true;
-        }
-
-        if (shouldShow) {
-            task.removeAttribute('hidden');
-        } else {
-            task.setAttribute('hidden', '');
-        }
-    });
-}

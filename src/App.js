@@ -1,21 +1,8 @@
 import './App.css';
-import { saveTasks, loadTasks, sortTasks, showTasks } from './utils';
+import { saveTasks, loadTasks, sortTasks } from './utils';
 import { useEffect, useState } from 'react';
 
 function App() {
-
-  // Mark checkboxes as checked on load for completed tasks
-  useEffect(() => {
-    document.querySelectorAll('.task.done .task-toggle').forEach(cb => cb.checked = true);
-  }, []);
-
-  useEffect(() => {    
-    saveTasks(tasks);
-
-    localStorage.setItem('sortType', sortType);
-    localStorage.setItem('sortOrder', sortOrder);
-  });
-
 
   const [tasks, setTasks] = useState(
     loadTasks()
@@ -39,17 +26,6 @@ function App() {
     );
 
     setTasks(updatedTasks);
-
-    // gestion du DOM (si vraiment nécessaire)
-    taskElement.classList.toggle('done');
-    taskElement.classList.toggle('to-do');
-
-    showTasks(document.getElementById('select-type').value);
-  };
-
-  // Supprimer une tâche
-  const removeTask = (index) => {
-    setTasks(prev => prev.filter((_, i) => i !== index));
   };
 
   // ...dans ton composant (ex: function App() { ... })
@@ -98,6 +74,33 @@ function App() {
     setTasks(sortedTasks);
   };
 
+  const [filterOption, setFilterOption] = useState(
+    localStorage.getItem("filterOption") || "all"
+  )
+
+  const filteredTask = (isTaskDone) => {
+    if (filterOption === "all") return false;
+    if (filterOption === "done") return !isTaskDone;
+    if (filterOption === "to-do") return isTaskDone;
+    return false;
+  }
+
+  // Sauvegarde les tâches quand elles changent
+  useEffect(() => {
+    saveTasks(tasks);
+  }, [tasks]);
+
+  // Sauvegarde le tri quand il change
+  useEffect(() => {
+    localStorage.setItem('sortType', sortType);
+    localStorage.setItem('sortOrder', sortOrder);
+  }, [sortType, sortOrder]);
+
+  // Sauvegarde le filtre quand il change
+  useEffect(() => {
+    localStorage.setItem('filterOption', filterOption);
+  }, [filterOption]);
+
 
   return (
     <div className='App'>
@@ -119,9 +122,9 @@ function App() {
               <button className='icon' id='task-order' value={sortOrder} onClick={() => handleSort("order")}>{sortOrder === "asc" ? "↑" : "↓"}</button>
             </div>
 
-            <div id='select'>
-              <label htmlFor='select-type'>Show:</label>
-              <select id='select-type' onChange={(event) => showTasks(event.target.value)}>
+            <div id='filter'>
+              <label htmlFor='filter-option'>Show:</label>
+              <select id='filter-option' value={filterOption}  onChange={(event) => setFilterOption(event.target.value)}>
                 <option value='all'>All</option>
                 <option value='done'>Done</option>
                 <option value='to-do'>To do</option>
@@ -132,7 +135,12 @@ function App() {
 
         <ul id='tasks'>
           {tasks.map((task) => (
-            <li key={task.id} className={`task ${task.done ? "done" : "to-do"}`}>
+            <li 
+              key={task.id} 
+              className={`task ${task.done ? "done" : "to-do"}`} 
+              onClick={(event) => toggleTask(event.target, task.id)} 
+              hidden={filteredTask(task.done)}
+            >
               <h3>{task.title}</h3>
               <p>{task.description}</p>
               <time dateTime={task.date}>
@@ -142,7 +150,7 @@ function App() {
                   day: "numeric",
                 })}
               </time>
-              <input type="checkbox" className="task-toggle" onClick={(event) => toggleTask(event.target, task.id)}/>
+              <input type="checkbox" className="task-toggle" checked={task.done} readOnly/>
             </li>
           ))}
         </ul>

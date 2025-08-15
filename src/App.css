@@ -1,184 +1,181 @@
-/* ====== RESET & BASE ====== */
+/* App.css */
+
+/* Reset de base */
 * {
+  box-sizing: border-box;
   margin: 0;
   padding: 0;
-  box-sizing: border-box;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
 }
 
 body {
-  font-family: Arial, Helvetica, sans-serif;
-  background-color: #f5f7fa;
+  background-color: #f5f5f5;
   color: #333;
-  min-height: 100vh;
 }
 
+/* App container */
 .App {
-  max-width: 900px;
-  margin: auto;
+  max-width: 800px;
+  margin: 40px auto;
   padding: 20px;
+  background-color: #fff;
+  border-radius: 12px;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.1);
 }
 
+/* Header */
 header {
   text-align: center;
   margin-bottom: 30px;
 }
 
 #title {
-  font-size: 2.2rem;
-  color: #2b2d42;
+  font-size: 2.5rem;
+  color: #007bff;
 }
 
-/* ====== CONTROLS ====== */
-#controls {
-  margin-bottom: 20px;
-}
-
-fieldset {
+/* Controls section */
+#controls fieldset {
   border: 1px solid #ccc;
   border-radius: 8px;
   padding: 15px;
-  background: #fff;
+  margin-bottom: 25px;
 }
 
-legend {
+#controls legend {
   font-weight: bold;
-  padding: 0 5px;
 }
 
-#sort, #select {
+#sort, #filter {
   display: flex;
   align-items: center;
-  gap: 10px;
-  margin-bottom: 10px;
+  margin-top: 10px;
 }
 
-select {
-  padding: 5px 10px;
-  border-radius: 6px;
+#sort label, #filter label {
+  margin-right: 10px;
+  font-weight: 500;
+}
+
+#sort select, #filter select {
+  padding: 5px 8px;
+  border-radius: 5px;
   border: 1px solid #ccc;
-  background: #fff;
+  margin-right: 10px;
 }
 
 button.icon {
-  border: none;
-  background: #2b2d42;
-  color: white;
-  font-size: 1.1rem;
-  padding: 5px 10px;
-  border-radius: 6px;
   cursor: pointer;
+  padding: 5px 10px;
+  border: none;
+  background-color: #007bff;
+  color: white;
+  border-radius: 5px;
+  font-weight: bold;
+  transition: background-color 0.2s ease;
 }
 
 button.icon:hover {
-  background: #495057;
+  background-color: #0056b3;
 }
 
-/* ====== TASK LIST ====== */
+/* Task list */
 #tasks {
-  display: flex;
-  flex-direction: column;
-  gap: 15px;
+  list-style: none;
+  margin-bottom: 30px;
 }
 
 .task {
-  position: relative;
+  display: flex;
+  flex-direction: column;
+  background-color: #f0f8ff;
+  margin-bottom: 15px;
   padding: 15px;
-  border-radius: 10px;
-  background: #edf2f4;
-  box-shadow: 0 1px 5px rgba(0,0,0,0.05);
-  transition: transform 0.15s ease, background 0.3s ease;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  position: relative;
 }
 
 .task:hover {
   transform: translateY(-2px);
+  box-shadow: 0 6px 12px rgba(0,0,0,0.1);
+}
+
+.task.done {
+  background-color: #d4edda;
+  text-decoration: line-through;
+  opacity: 0.8;
 }
 
 .task h3 {
-  margin-bottom: 5px;
+  margin-bottom: 8px;
 }
 
 .task p {
   margin-bottom: 8px;
+  font-size: 0.95rem;
 }
 
 .task time {
   font-size: 0.85rem;
-  color: #6c757d;
+  color: #666;
 }
 
+/* Checkbox */
 .task-toggle {
   position: absolute;
   top: 15px;
   right: 15px;
-  transform: scale(1.3);
-  cursor: pointer;
+  width: 18px;
+  height: 18px;
 }
 
-/* ====== TASK STATES ====== */
-.task.done {
-  background: #d4edda;
-  border-left: 5px solid #28a745;
-}
-
-.task.done h3 {
-  color: #155724;
-  text-decoration: line-through;
-}
-
-.task.to-do {
-  background: #fff3cd;
-  border-left: 5px solid #ffc107;
-}
-
-.task.to-do h3 {
-  color: #856404;
-}
-
-/* ====== CREATE TASK FORM ====== */
-#task-create {
-  margin-top: 25px;
-  background: white;
-  padding: 20px;
-  border-radius: 12px;
-  box-shadow: 0 2px 10px rgba(0,0,0,0.05);
-}
-
+/* Task creation section */
 #task-create h2 {
   margin-bottom: 15px;
 }
 
-form {
+#task-form {
   display: flex;
   flex-direction: column;
-  gap: 10px;
 }
 
-.task-form {
-  padding: 8px 10px;
-  border-radius: 6px;
+#task-form label {
+  margin-bottom: 5px;
+  font-weight: 500;
+}
+
+#task-form input[type="text"],
+#task-form input[type="date"] {
+  padding: 8px;
+  border-radius: 5px;
   border: 1px solid #ccc;
+  margin-bottom: 15px;
 }
 
-.submit-btn {
-  background: #2b2d42;
-  color: white;
-  font-weight: bold;
+button.task-form {
+  padding: 10px;
   border: none;
+  background-color: #28a745;
+  color: white;
+  border-radius: 6px;
+  font-weight: bold;
   cursor: pointer;
+  transition: background-color 0.2s ease;
 }
 
-.submit-btn:hover {
-  background: #495057;
+button.task-form:hover {
+  background-color: #218838;
 }
 
-/* ====== RESPONSIVE ====== */
-@media (max-width: 600px) {
-  #sort, #select {
-    flex-direction: column;
-    align-items: flex-start;
-  }
+/* Error message */
+#task-form p {
+  color: red;
+  margin-bottom: 10px;
+  font-size: 0.9rem;
+}
 
-  .task {
-    padding: 12px;
-  }
+.task[hidden] {
+  display: none;
 }
