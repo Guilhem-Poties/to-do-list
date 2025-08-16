@@ -1,106 +1,83 @@
 import './App.css';
 import { saveTasks, loadTasks, sortTasks } from './utils';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 
 function App() {
-
-  const [tasks, setTasks] = useState(
-    loadTasks()
-  );
-
-  // Ajouter une tâche
-  const addTask = (title, description, date, done = false) => {
-    setTasks(prev => [
-      ...prev,
-      { id: prev.length, 
-        title: title,
-        description: description, 
-        date: date, 
-        done:done }
-    ]);
-  };
-
-  const toggleTask = (taskElement, taskId) => {
-    const updatedTasks = tasks.map(t =>
-      t.id === taskId ? { ...t, done: !t.done } : t
-    );
-
-    setTasks(updatedTasks);
-  };
-
-  // ...dans ton composant (ex: function App() { ... })
+  const [tasks, setTasks] = useState(loadTasks());
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [dueDate, setDueDate] = useState("");
   const [error, setError] = useState("");
+  const [sortType, setSortType] = useState(
+    localStorage.getItem("sortType") || "title"
+  );
+  const [sortOrder, setSortOrder] = useState(
+    localStorage.getItem("sortOrder") || "desc"
+  );
+  const [filterOption, setFilterOption] = useState(
+    localStorage.getItem("filterOption") || "all"
+  );
+
+  // Save tasks when they change
+  useEffect(() => {
+    saveTasks(tasks);
+  }, [tasks]);
+
+  // Save sort options
+  useEffect(() => {
+    localStorage.setItem("sortType", sortType);
+    localStorage.setItem("sortOrder", sortOrder);
+  }, [sortType, sortOrder]);
+
+  // Save filter option
+  useEffect(() => {
+    localStorage.setItem("filterOption", filterOption);
+  }, [filterOption]);
+
+  const addTask = (title, description, date, done = false) => {
+    setTasks(prev => [
+      ...prev,
+      { id: crypto.randomUUID(), title, description, date, done }
+    ]);
+  };
+
+  const toggleTask = (taskId) => {
+    const updatedTasks = tasks.map(t =>
+      t.id === taskId ? { ...t, done: !t.done } : t
+    );
+    setTasks(updatedTasks);
+  };
 
   const handleAdd = () => {
-    // validation
     if (!title.trim() || !description.trim() || !dueDate) {
-      setError("Veuillez remplir tous les champs.");
+      setError("Please fill in all fields.");
       return;
     }
-
     addTask(title, description, dueDate);
-
-    // reset
     setTitle("");
     setDescription("");
     setDueDate("");
     setError("");
   };
 
-  const [sortType, setSortType] = useState(
-    localStorage.getItem("sortType") || "name"
-  )
-  const [sortOrder, setSortOrder] = useState(
-    localStorage.getItem("sortOrder") || "desc"
-  )
-
   const handleSort = (sortUpdate) => {
-    let newSortType = sortType;
-    let newSortOrder = sortOrder;
-
     if (sortUpdate === "type") {
-      newSortType = sortType === "title" ? "date" : "title"; // pas "name" si tes clés sont title/date
-      setSortType(newSortType);
-    } 
-    else if (sortUpdate === "order") {
-      newSortOrder = sortOrder === "asc" ? "desc" : "asc";
-      setSortOrder(newSortOrder);
+      setSortType(prev => (prev === "title" ? "date" : "title"));
+    } else if (sortUpdate === "order") {
+      setSortOrder(prev => (prev === "asc" ? "desc" : "asc"));
     }
-
-    const sortedTasks = sortTasks(loadTasks(), newSortType, newSortOrder);
-    setTasks(sortedTasks);
   };
 
-  const [filterOption, setFilterOption] = useState(
-    localStorage.getItem("filterOption") || "all"
-  )
-
-  const filteredTask = (isTaskDone) => {
-    if (filterOption === "all") return false;
-    if (filterOption === "done") return !isTaskDone;
-    if (filterOption === "to-do") return isTaskDone;
-    return false;
-  }
-
-  // Sauvegarde les tâches quand elles changent
-  useEffect(() => {
-    saveTasks(tasks);
-  }, [tasks]);
-
-  // Sauvegarde le tri quand il change
-  useEffect(() => {
-    localStorage.setItem('sortType', sortType);
-    localStorage.setItem('sortOrder', sortOrder);
-  }, [sortType, sortOrder]);
-
-  // Sauvegarde le filtre quand il change
-  useEffect(() => {
-    localStorage.setItem('filterOption', filterOption);
-  }, [filterOption]);
-
+  // 
+  const displayedTasks = useMemo(() => {
+    let sorted = sortTasks([...tasks], sortType, sortOrder);
+    if (filterOption === "done") {
+      sorted = sorted.filter(task => task.done);
+    } else if (filterOption === "to-do") {
+      sorted = sorted.filter(task => !task.done);
+    }
+    return sorted;
+  });
 
   return (
     <div className='App'>
@@ -115,16 +92,32 @@ function App() {
 
             <div id='sort'>
               <label htmlFor='sort-type'>Sort by:</label>
-              <select id='sort-type' name='sort-type' value={sortType} onChange={() => handleSort("type")}>
+              <select
+                id='sort-type'
+                name='sort-type'
+                value={sortType}
+                onChange={() => handleSort("type")}
+              >
                 <option value='date'>Due date</option>
                 <option value='title'>Name</option>
               </select>
-              <button className='icon' id='task-order' value={sortOrder} onClick={() => handleSort("order")}>{sortOrder === "asc" ? "↑" : "↓"}</button>
+              <button
+                className='icon'
+                id='task-order'
+                value={sortOrder}
+                onClick={() => handleSort("order")}
+              >
+                {sortOrder === "asc" ? "▲" : "▼"}
+              </button>
             </div>
 
             <div id='filter'>
               <label htmlFor='filter-option'>Show:</label>
-              <select id='filter-option' value={filterOption}  onChange={(event) => setFilterOption(event.target.value)}>
+              <select
+                id='filter-option'
+                value={filterOption}
+                onChange={(event) => setFilterOption(event.target.value)}
+              >
                 <option value='all'>All</option>
                 <option value='done'>Done</option>
                 <option value='to-do'>To do</option>
@@ -134,12 +127,12 @@ function App() {
         </section>
 
         <ul id='tasks'>
-          {tasks.map((task) => (
-            <li 
-              key={task.id} 
-              className={`task ${task.done ? "done" : "to-do"}`} 
-              onClick={(event) => toggleTask(event.target, task.id)} 
-              hidden={filteredTask(task.done)}
+          {displayedTasks.map((task) => (
+            <li
+              key={task.id}
+              className={`task ${task.done ? "done" : "to-do"}`}
+              onClick={() => toggleTask(task.id)}
+
             >
               <h3>{task.title}</h3>
               <p>{task.description}</p>
@@ -150,7 +143,12 @@ function App() {
                   day: "numeric",
                 })}
               </time>
-              <input type="checkbox" className="task-toggle" checked={task.done} readOnly/>
+              <input
+                type="checkbox"
+                className="task-toggle"
+                checked={task.done}
+                readOnly
+              />
             </li>
           ))}
         </ul>
@@ -159,7 +157,13 @@ function App() {
           <h2>New Task</h2>
           <div id="task-form">
             <label htmlFor="title-input">Title:</label>
-            <input type="text" placeholder="title" id="title-input" value={title} onChange={(e) => setTitle(e.target.value)} />
+            <input
+              type="text"
+              placeholder="title"
+              id="title-input"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+            />
 
             <label htmlFor="description">Description:</label>
             <input
@@ -178,7 +182,7 @@ function App() {
               onChange={(e) => setDueDate(e.target.value)}
             />
 
-            {error && <p style={{ color: "red", marginTop: 8 }}>{error}</p>}
+            {error && <p>{error}</p>}
 
             <button
               type="button"
@@ -189,7 +193,6 @@ function App() {
             </button>
           </div>
         </section>
-
       </main>
     </div>
   );
