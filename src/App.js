@@ -1,9 +1,61 @@
 import './App.css';
 import { saveTasks, loadTasks, sortTasks } from './utils';
+<<<<<<< HEAD
 import { useEffect, useState, useMemo } from 'react';
 
 function App() {
   const [tasks, setTasks] = useState(loadTasks());
+=======
+import { useEffect, useState } from 'react';
+
+function App() {
+  useEffect(() => {    
+    saveTasks(tasks);
+
+    localStorage.setItem('sortType', sortType);
+    localStorage.setItem('sortOrder', sortOrder);
+
+    localStorage.setItem('filterOption', filterOption);
+  });
+
+
+  const [tasks, setTasks] = useState(
+    loadTasks()
+  );
+
+  // Ajouter une tâche
+  const addTask = (title, description, date, done = false) => {
+    setTasks(prev => [
+      ...prev,
+      { id: prev.length, 
+        title: title,
+        description: description, 
+        date: date, 
+        done:done }
+    ]);
+  };
+
+  const toggleTask = (taskElement, taskId) => {
+    const updatedTasks = tasks.map(t =>
+      t.id === taskId ? { ...t, done: !t.done } : t
+    );
+
+    setTasks(updatedTasks);
+
+    // gestion du DOM (si vraiment nécessaire)
+    taskElement.classList.toggle('done');
+    taskElement.classList.toggle('to-do');
+
+    // showTasks(document.getElementById('select-type').value);
+  };
+
+  // Supprimer une tâche
+  const removeTask = (index) => {
+    setTasks(prev => prev.filter((_, i) => i !== index));
+  };
+
+  // ...dans ton composant (ex: function App() { ... })
+>>>>>>> 060b5b331f0881322071e4b2c1a54ba07f48a102
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [dueDate, setDueDate] = useState("");
@@ -68,6 +120,7 @@ function App() {
     }
   };
 
+<<<<<<< HEAD
   // 
   const displayedTasks = useMemo(() => {
     let sorted = sortTasks([...tasks], sortType, sortOrder);
@@ -78,6 +131,18 @@ function App() {
     }
     return sorted;
   });
+=======
+  const [filterOption, setFilterOption] = useState(
+    localStorage.getItem("filterOption") || "all"
+  )
+
+  const filteredTask = (isTaskDone) => {
+    if (filterOption === "all") return false;
+    if (filterOption === "done") return !isTaskDone;
+    if (filterOption === "to-do") return isTaskDone;
+    return false;
+  }
+>>>>>>> 060b5b331f0881322071e4b2c1a54ba07f48a102
 
   return (
     <div className='App'>
@@ -113,11 +178,15 @@ function App() {
 
             <div id='filter'>
               <label htmlFor='filter-option'>Show:</label>
+<<<<<<< HEAD
               <select
                 id='filter-option'
                 value={filterOption}
                 onChange={(event) => setFilterOption(event.target.value)}
               >
+=======
+              <select id='filter-option' value={filterOption}  onChange={(event) => setFilterOption(event.target.value)}>
+>>>>>>> 060b5b331f0881322071e4b2c1a54ba07f48a102
                 <option value='all'>All</option>
                 <option value='done'>Done</option>
                 <option value='to-do'>To do</option>
@@ -127,12 +196,21 @@ function App() {
         </section>
 
         <ul id='tasks'>
+<<<<<<< HEAD
           {displayedTasks.map((task) => (
             <li
               key={task.id}
               className={`task ${task.done ? "done" : "to-do"}`}
               onClick={() => toggleTask(task.id)}
 
+=======
+          {tasks.map((task) => (
+            <li 
+              key={task.id} 
+              className={`task ${task.done ? "done" : "to-do"}`} 
+              onClick={(event) => toggleTask(event.target, task.id)} 
+              hidden={filteredTask(task.done)}
+>>>>>>> 060b5b331f0881322071e4b2c1a54ba07f48a102
             >
               <h3>{task.title}</h3>
               <p>{task.description}</p>
@@ -143,12 +221,16 @@ function App() {
                   day: "numeric",
                 })}
               </time>
+<<<<<<< HEAD
               <input
                 type="checkbox"
                 className="task-toggle"
                 checked={task.done}
                 readOnly
               />
+=======
+              <input type="checkbox" className="task-toggle" checked={task.done}/>
+>>>>>>> 060b5b331f0881322071e4b2c1a54ba07f48a102
             </li>
           ))}
         </ul>
